@@ -1,11 +1,551 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>bestbush.com</title>
-  </head>
-  <body>
-    <h1>bestbush.com</h1>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bestbush.com — find the best bushes for bush fighting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3eedd;
+    --paper-2:#ece3c9;
+    --ink:#1d3324;
+    --forest:#234d33;
+    --forest-deep:#16301f;
+    --lime:#9bd24a;
+    --lime-bright:#b6e85f;
+    --leaf:#5fa14a;
+    --fire:#ff6a2b;
+    --bark:#7a6a4f;
+    --shadow:rgba(22,48,31,.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:var(--paper);color:var(--ink);font-family:'Hanken Grotesk',sans-serif;-webkit-font-smoothing:antialiased;}
+  body{
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(155,210,74,.18), transparent 38%),
+      radial-gradient(circle at 88% 0%, rgba(95,161,74,.14), transparent 40%);
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{font-family:'Bricolage Grotesque',sans-serif;line-height:1.02;}
+  a{color:inherit;text-decoration:none;}
+
+  /* grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.32;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    mix-blend-mode:multiply;
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px clamp(20px,5vw,64px);position:relative;z-index:20;
+  }
+  .logo{display:flex;align-items:center;gap:9px;font-family:'Bricolage Grotesque';font-weight:800;font-size:24px;letter-spacing:-.02em;}
+  .logo .leaf-mark{
+    width:38px;height:38px;background:var(--forest);border-radius:50% 50% 50% 4px;
+    display:grid;place-items:center;font-size:19px;transform:rotate(-12deg);
+    box-shadow:0 4px 0 var(--forest-deep);
+  }
+  .navlinks{display:flex;gap:28px;font-weight:600;font-size:15px;}
+  .navlinks a{opacity:.72;transition:opacity .15s;}
+  .navlinks a:hover{opacity:1;}
+  .btn{
+    font-family:'Bricolage Grotesque';font-weight:700;font-size:15px;cursor:pointer;
+    border:none;padding:12px 22px;border-radius:40px;background:var(--forest);color:var(--lime-bright);
+    box-shadow:0 4px 0 var(--forest-deep);transition:transform .1s,box-shadow .1s;
+  }
+  .btn:active{transform:translatey(4px);box-shadow:0 0 0 var(--forest-deep);}
+  .btn.lime{background:var(--lime);color:var(--forest-deep);box-shadow:0 4px 0 var(--leaf);}
+  @media(max-width:820px){.navlinks{display:none;}}
+
+  /* ---------- TOGGLE ---------- */
+  .ratingbar{display:flex;justify-content:center;padding:8px 20px 0;}
+  .toggle{
+    position:relative;display:flex;background:var(--paper-2);border:2px solid var(--forest);
+    border-radius:44px;padding:5px;cursor:pointer;user-select:none;width:300px;
+    box-shadow:0 3px 0 var(--shadow);
+  }
+  .toggle .knob{
+    position:absolute;top:5px;left:5px;width:calc(50% - 5px);height:calc(100% - 10px);
+    background:var(--forest);border-radius:38px;transition:transform .32s cubic-bezier(.7,-0.2,.3,1.3),background .3s;
+    box-shadow:0 3px 0 var(--forest-deep);
+  }
+  .toggle.r .knob{transform:translateX(100%);background:var(--fire);box-shadow:0 3px 0 #b8431a;}
+  .toggle .opt{
+    position:relative;z-index:2;flex:1;text-align:center;padding:10px 6px;
+    font-family:'Bricolage Grotesque';font-weight:700;font-size:15px;transition:color .25s;
+  }
+  .toggle .opt.active{color:var(--lime-bright);}
+  .toggle.r .opt.active{color:#fff;}
+  .toggle .opt:not(.active){color:var(--bark);}
+
+  /* ---------- HERO ---------- */
+  header{padding:30px clamp(20px,5vw,64px) 10px;text-align:center;position:relative;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;background:var(--forest);color:var(--lime-bright);
+    font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;
+    padding:7px 16px;border-radius:30px;margin-bottom:22px;
+  }
+  h1{
+    font-size:clamp(46px,9vw,108px);font-weight:800;letter-spacing:-.035em;
+    max-width:14ch;margin:0 auto;
+  }
+  h1 .hl{
+    background:linear-gradient(180deg,transparent 58%,var(--lime) 58%);
+    padding:0 .08em;display:inline-block;transform:rotate(-2deg);
+  }
+  .sub{
+    font-size:clamp(16px,2vw,20px);max-width:50ch;margin:24px auto 0;
+    color:#3a5240;font-weight:500;
+  }
+  .herobtns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px;}
+  .btn.big{font-size:17px;padding:16px 30px;}
+
+  /* ---------- STAT STRIP ---------- */
+  .stats{
+    display:flex;justify-content:center;gap:0;flex-wrap:wrap;
+    margin:46px auto 0;max-width:880px;
+  }
+  .stat{padding:6px 34px;text-align:center;border-right:2px dashed rgba(35,77,51,.3);}
+  .stat:last-child{border:none;}
+  .stat .num{font-family:'Bricolage Grotesque';font-weight:800;font-size:34px;color:var(--forest);}
+  .stat .lbl{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--bark);}
+
+  /* ---------- MAP SECTION ---------- */
+  section{padding:clamp(50px,8vw,90px) clamp(20px,5vw,64px);}
+  .sec-head{text-align:center;margin-bottom:36px;}
+  .sec-head h2{font-size:clamp(32px,5vw,54px);font-weight:800;letter-spacing:-.03em;}
+  .sec-head p{color:#3a5240;font-weight:500;margin-top:10px;font-size:17px;}
+
+  .mapwrap{
+    max-width:1080px;margin:0 auto;background:var(--paper-2);
+    border:3px solid var(--forest);border-radius:28px;padding:clamp(16px,3vw,34px);
+    box-shadow:0 10px 0 var(--shadow);position:relative;
+  }
+  .maptag{
+    position:absolute;top:-18px;left:34px;background:var(--lime);color:var(--forest-deep);
+    font-family:'Bricolage Grotesque';font-weight:800;font-size:14px;
+    padding:6px 16px;border-radius:20px;border:2px solid var(--forest);transform:rotate(-3deg);
+  }
+  .map-inner{display:flex;gap:26px;align-items:flex-start;}
+  @media(max-width:900px){.map-inner{flex-direction:column;}}
+  .usmap{flex:1;min-width:0;}
+  .usmap svg{width:100%;height:auto;display:block;overflow:visible;}
+
+  .land{fill:#dfe9c4;stroke:var(--forest);stroke-width:3;stroke-linejoin:round;}
+
+  .pin{cursor:pointer;}
+  .pin .head{stroke:#fff;stroke-width:2.5;}
+  .pin .glow{opacity:.0;}
+  .pin.hot .glow{animation:pulse 2.2s infinite;}
+  @keyframes pulse{
+    0%{transform:scale(.6);opacity:.55;}
+    70%{transform:scale(1.9);opacity:0;}
+    100%{opacity:0;}
+  }
+  .pin:hover .head{stroke:var(--forest-deep);}
+  .pin .label{
+    font-family:'Bricolage Grotesque';font-weight:800;font-size:13px;fill:var(--forest-deep);
+    opacity:0;transition:opacity .12s;pointer-events:none;
+  }
+  .pin:hover .label{opacity:1;}
+  .pin .labelbg{fill:var(--paper);stroke:var(--forest);stroke-width:1.5;opacity:0;}
+  .pin:hover .labelbg{opacity:.96;}
+
+  /* legend / sidebar */
+  .mapside{width:260px;flex-shrink:0;}
+  @media(max-width:900px){.mapside{width:100%;}}
+  .legend{
+    background:var(--paper);border:2px solid var(--forest);border-radius:18px;padding:18px;margin-bottom:18px;
+  }
+  .legend h4{font-family:'Bricolage Grotesque';font-weight:800;font-size:16px;margin-bottom:4px;}
+  .legend .leg-sub{font-size:12px;color:var(--bark);font-weight:600;margin-bottom:12px;}
+  .heatbar{
+    height:16px;border-radius:10px;
+    background:linear-gradient(90deg,#e0a93f,#cdd24a,#9bd24a,#4fae3c,#1f7d2d);
+    border:2px solid var(--forest);
+  }
+  .heatscale{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--bark);margin-top:6px;}
+  .legrow{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;margin-top:10px;}
+  .dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--forest);}
+
+  .topbush{
+    background:var(--forest);color:var(--paper);border-radius:18px;padding:18px;
+  }
+  .topbush .tb-tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--lime-bright);}
+  .topbush h4{font-family:'Bricolage Grotesque';font-weight:800;font-size:21px;margin:4px 0 2px;color:#fff;}
+  .topbush .tb-loc{font-size:13px;opacity:.8;font-weight:600;}
+  .topbush .tb-score{
+    display:flex;align-items:baseline;gap:6px;margin-top:12px;
+    font-family:'Bricolage Grotesque';font-weight:800;
+  }
+  .topbush .tb-score .big{font-size:42px;color:var(--lime-bright);}
+  .topbush .tb-score small{font-size:13px;opacity:.7;font-weight:600;}
+
+  /* ---------- LEADERBOARD ---------- */
+  .board{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  @media(max-width:760px){.board{grid-template-columns:1fr;}}
+  .card{
+    background:var(--paper-2);border:3px solid var(--forest);border-radius:22px;
+    padding:24px;box-shadow:0 7px 0 var(--shadow);position:relative;transition:transform .12s;
+  }
+  .card:hover{transform:translateY(-4px);}
+  .card .rank{
+    position:absolute;top:-20px;right:22px;width:46px;height:46px;border-radius:50%;
+    background:var(--lime);border:3px solid var(--forest);display:grid;place-items:center;
+    font-family:'Bricolage Grotesque';font-weight:800;font-size:22px;color:var(--forest-deep);
+  }
+  .card .medal{font-size:34px;}
+  .card h3{font-size:24px;font-weight:800;margin:8px 0 2px;letter-spacing:-.02em;}
+  .card .c-loc{font-size:14px;font-weight:600;color:var(--bark);margin-bottom:14px;}
+  .heatchip{
+    display:inline-flex;align-items:center;gap:6px;background:var(--forest);color:var(--lime-bright);
+    font-family:'Bricolage Grotesque';font-weight:800;font-size:15px;padding:6px 14px;border-radius:20px;
+  }
+  .card .meta{display:flex;gap:18px;margin-top:16px;border-top:2px dashed rgba(35,77,51,.3);padding-top:14px;}
+  .card .meta div{font-size:13px;font-weight:600;color:#3a5240;}
+  .card .meta b{display:block;font-family:'Bricolage Grotesque';font-weight:800;font-size:20px;color:var(--forest);}
+  .card .by{font-size:12px;color:var(--bark);font-weight:600;margin-top:12px;}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how{background:var(--forest);color:var(--paper);border-radius:0;}
+  .how .sec-head h2{color:#fff;}
+  .how .sec-head p{color:var(--lime-bright);}
+  .steps{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  @media(max-width:760px){.steps{grid-template-columns:1fr;}}
+  .step{text-align:center;padding:10px;}
+  .step .ico{
+    width:84px;height:84px;margin:0 auto 16px;background:var(--lime);border-radius:24px;
+    display:grid;place-items:center;font-size:40px;transform:rotate(-6deg);
+    border:3px solid var(--forest-deep);
+  }
+  .step h3{font-size:22px;color:#fff;font-weight:800;margin-bottom:8px;}
+  .step p{font-size:15px;opacity:.82;font-weight:500;line-height:1.5;}
+
+  .rules{
+    max-width:760px;margin:46px auto 0;background:var(--forest-deep);
+    border-radius:20px;padding:26px 30px;
+  }
+  .rules h4{font-family:'Bricolage Grotesque';font-weight:800;font-size:18px;color:var(--lime-bright);margin-bottom:12px;}
+  .rules ul{list-style:none;}
+  .rules li{font-size:15px;font-weight:500;padding:7px 0 7px 30px;position:relative;opacity:.9;}
+  .rules li::before{content:"🌿";position:absolute;left:0;}
+
+  /* ---------- CTA ---------- */
+  .cta{text-align:center;}
+  .cta h2{font-size:clamp(34px,6vw,64px);font-weight:800;letter-spacing:-.03em;max-width:16ch;margin:0 auto;}
+  .cta .hl{background:linear-gradient(180deg,transparent 58%,var(--lime) 58%);padding:0 .08em;}
+  .cta p{color:#3a5240;font-weight:500;font-size:18px;margin:18px auto 28px;max-width:46ch;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--forest-deep);color:var(--paper);padding:46px clamp(20px,5vw,64px);
+  }
+  .foot-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px;align-items:center;}
+  .foot-links{display:flex;gap:24px;flex-wrap:wrap;font-weight:600;font-size:14px;opacity:.8;}
+  .foot-bot{
+    margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);
+    font-size:13px;opacity:.55;font-weight:500;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  }
+
+  /* ---------- TOAST ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(160%);
+    background:var(--fire);color:#fff;font-weight:700;font-size:15px;
+    padding:16px 24px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);
+    z-index:10000;transition:transform .4s cubic-bezier(.6,-0.2,.3,1.3);max-width:90vw;text-align:center;
+    border:2px solid #b8431a;font-family:'Bricolage Grotesque';
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><span class="leaf-mark">🌳</span> bestbush</div>
+  <div class="navlinks">
+    <a href="#map">The Map</a>
+    <a href="#board">Leaderboard</a>
+    <a href="#how">How It Works</a>
+    <a href="#rules">Rules</a>
+  </div>
+  <button class="btn lime" onclick="bump()">+ Submit a Bush</button>
+</nav>
+
+<!-- RATING TOGGLE -->
+<div class="ratingbar">
+  <div class="toggle" id="toggle" onclick="flip()">
+    <div class="knob"></div>
+    <div class="opt active" id="optG">🌳 Rated G</div>
+    <div class="opt" id="optR">🔥 Rated R</div>
+  </div>
+</div>
+
+<!-- HERO -->
+<header>
+  <span class="eyebrow">🌳 Rated G · family-friendly foliage</span>
+  <h1>Find the <span class="hl">bushiest bush</span> to yeet your friends into.</h1>
+  <p class="sub">bestbush is the social map for <b>bush fighting</b> — the world's softest combat sport. Real people rate real bushes so your next throw lands in maximum cushion.</p>
+  <div class="herobtns">
+    <button class="btn big" onclick="document.getElementById('map').scrollIntoView({behavior:'smooth'})">🗺️ Explore the Map</button>
+    <button class="btn lime big" onclick="bump()">📍 Submit Your Local Bush</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num">12,847</div><div class="lbl">Bushes mapped</div></div>
+    <div class="stat"><div class="num">48</div><div class="lbl">States covered</div></div>
+    <div class="stat"><div class="num">3,201</div><div class="lbl">Yeets this week</div></div>
+    <div class="stat"><div class="num">0</div><div class="lbl">Serious injuries</div></div>
+  </div>
+</header>
+
+<!-- MAP -->
+<section id="map">
+  <div class="sec-head">
+    <h2>The National Bush Index</h2>
+    <p>Pins glow by <b>Bushiness Heat</b> — the higher the heat, the softer the landing. Hover a pin to scout it.</p>
+  </div>
+
+  <div class="mapwrap">
+    <span class="maptag">🔥 LIVE HEAT MAP</span>
+    <div class="map-inner">
+      <div class="usmap">
+        <svg viewBox="0 0 1000 620" aria-label="Map of the United States with bush ratings">
+          <path class="land" d="M108 62 L270 52 L430 48 L545 50 L575 95 L615 70 L660 95 L700 72 L760 80 L820 95 L858 72
+            L878 130 L862 180 L852 230 L845 275 L835 320
+            L858 335 L872 400 L878 450 L862 452 L845 395 L822 348 L800 352
+            L720 372 L660 400 L612 430
+            L565 475 L540 470 L520 415
+            L430 418 L330 420 L250 400 L175 370
+            L150 300 L132 235 L122 160 L112 95 Z"/>
+          <g id="pins"></g>
+        </svg>
+      </div>
+
+      <div class="mapside">
+        <div class="legend">
+          <h4>Bushiness Heat Index</h4>
+          <div class="leg-sub">cushion potential, 0–100</div>
+          <div class="heatbar"></div>
+          <div class="heatscale"><span>SCRATCHY</span><span>PLUSH</span></div>
+          <div class="legrow"><span class="dot" style="background:#1f7d2d"></span> 90+ · Elite launch zone</div>
+          <div class="legrow"><span class="dot" style="background:#9bd24a"></span> 70–89 · Verified soft</div>
+          <div class="legrow"><span class="dot" style="background:#cdd24a"></span> 55–69 · Throw with care</div>
+          <div class="legrow"><span class="dot" style="background:#e0a93f"></span> &lt;55 · Thorn risk ⚠️</div>
+        </div>
+        <div class="topbush">
+          <div class="tb-tag">🏆 Bush of the Week</div>
+          <h4>The Greenbelt Hedge</h4>
+          <div class="tb-loc">Barton Creek · Austin, TX</div>
+          <div class="tb-score"><span class="big">98</span><small>/ 100 Bushiness</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="board">
+  <div class="sec-head">
+    <h2>Top Bushes This Week</h2>
+    <p>Ranked by community-verified throws and crowd-sourced softness scores.</p>
+  </div>
+  <div class="board">
+    <div class="card">
+      <div class="rank">1</div>
+      <div class="medal">🥇</div>
+      <h3>The Greenbelt Hedge</h3>
+      <div class="c-loc">📍 Austin, TX</div>
+      <span class="heatchip">🔥 98 Bushiness</span>
+      <div class="meta">
+        <div><b>1,204</b>verified yeets</div>
+        <div><b>4.9★</b>landing rating</div>
+      </div>
+      <div class="by">submitted by @hedge_lord</div>
+    </div>
+    <div class="card">
+      <div class="rank">2</div>
+      <div class="medal">🥈</div>
+      <h3>Prospect Pricklebush</h3>
+      <div class="c-loc">📍 Brooklyn, NY</div>
+      <span class="heatchip">🔥 95 Bushiness</span>
+      <div class="meta">
+        <div><b>982</b>verified yeets</div>
+        <div><b>4.8★</b>landing rating</div>
+      </div>
+      <div class="by">submitted by @bk_botanist</div>
+    </div>
+    <div class="card">
+      <div class="rank">3</div>
+      <div class="medal">🥉</div>
+      <h3>Forest Park Featherbush</h3>
+      <div class="c-loc">📍 Portland, OR</div>
+      <span class="heatchip">🔥 93 Bushiness</span>
+      <div class="meta">
+        <div><b>871</b>verified yeets</div>
+        <div><b>4.8★</b>landing rating</div>
+      </div>
+      <div class="by">submitted by @pdx_pillow</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="sec-head">
+    <h2>How Bush Fighting Works</h2>
+    <p>It's wrestling — but you only win by yeeting your opponent into a bush.</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="ico">🤼</div>
+      <h3>1. Grapple</h3>
+      <p>Square up with a friend. Standard wrestling holds apply — no strikes, all leverage.</p>
+    </div>
+    <div class="step">
+      <div class="ico">🌳</div>
+      <h3>2. Spot the Bush</h3>
+      <p>Open bestbush, find the nearest high-Bushiness pin, and steer the match toward it.</p>
+    </div>
+    <div class="step">
+      <div class="ico">🚀</div>
+      <h3>3. Yeet to Win</h3>
+      <p>Launch your opponent fully into the bush. A clean, cushioned landing scores the win.</p>
+    </div>
+  </div>
+
+  <div class="rules" id="rules">
+    <h4>The Sacred Rules of the Bush</h4>
+    <ul>
+      <li>A throw only counts if your opponent lands <i>inside</i> the bush — no clipping the edge.</li>
+      <li>Only bushes rated 55+ are tournament-legal. Thorns are a forfeit.</li>
+      <li>Help your opponent back out. Bush fighting is a sport of honor.</li>
+      <li>Always rate the bush afterward so the next fighters land soft.</li>
+      <li>Leave the bush better than you found it. Respect the shrub.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <h2>Know a <span class="hl">legendary bush?</span></h2>
+  <p>Put your neighborhood on the map. Drop a pin, snap a photo, and let the community rate its yeet-worthiness.</p>
+  <div class="herobtns">
+    <button class="btn big" onclick="bump()">📍 Submit a Bush</button>
+    <button class="btn lime big" onclick="bump()">🤼 Find a Match Near Me</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-top">
+    <div class="logo" style="color:var(--paper)"><span class="leaf-mark">🌳</span> bestbush</div>
+    <div class="foot-links">
+      <a href="#map">The Map</a>
+      <a href="#board">Leaderboard</a>
+      <a href="#how">How It Works</a>
+      <a href="#rules">Rules</a>
+      <a href="#" onclick="bump();return false;">Safety</a>
+      <a href="#" onclick="bump();return false;">Submit a Bush</a>
+    </div>
+  </div>
+  <div class="foot-bot">
+    <span>© 2026 bestbush.com — find the best bush, fight responsibly.</span>
+    <span>🌿 Currently viewing: Rated G (family-friendly foliage)</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">🔥 Rated R bushes are still being landscaped — those ones have thorns. Staying on Rated G.</div>
+
+<script>
+  /* ---- PIN DATA (coords in 1000x620 SVG space) ---- */
+  const bushes = [
+    {x:135,y:92,  h:74, name:"Discovery Park Dampbush", loc:"Seattle, WA"},
+    {x:130,y:140, h:93, name:"Forest Park Featherbush", loc:"Portland, OR"},
+    {x:140,y:238, h:66, name:"Dolores Densebush", loc:"San Francisco, CA"},
+    {x:195,y:345, h:47, name:"Griffith Scratchwood", loc:"Los Angeles, CA"},
+    {x:370,y:280, h:84, name:"Cheesman Cushionbush", loc:"Denver, CO"},
+    {x:545,y:150, h:61, name:"Chain o' Lakes Loftbush", loc:"Minneapolis, MN"},
+    {x:560,y:430, h:98, name:"The Greenbelt Hedge", loc:"Austin, TX"},
+    {x:650,y:215, h:81, name:"Lincoln Park Launchpad", loc:"Chicago, IL"},
+    {x:690,y:300, h:78, name:"Centennial Softhedge", loc:"Nashville, TN"},
+    {x:745,y:335, h:89, name:"Piedmont Pillowshrub", loc:"Atlanta, GA"},
+    {x:858,y:432, h:38, name:"Bayfront Bristlebush", loc:"Miami, FL"},
+    {x:838,y:195, h:95, name:"Prospect Pricklebush", loc:"Brooklyn, NY"},
+    {x:862,y:163, h:69, name:"Boston Common Tumblebush", loc:"Boston, MA"}
+  ];
+
+  function heatColor(h){
+    if(h>=90) return "#1f7d2d";
+    if(h>=70) return "#9bd24a";
+    if(h>=55) return "#cdd24a";
+    return "#e0a93f";
+  }
+
+  const g = document.getElementById('pins');
+  bushes.forEach(b=>{
+    const hot = b.h>=90;
+    const r = 8 + (b.h/100)*7;            // pin size scales with heat
+    const col = heatColor(b.h);
+    const grp = document.createElementNS('http://www.w3.org/2000/svg','g');
+    grp.setAttribute('class','pin'+(hot?' hot':''));
+
+    const labelW = Math.max(b.name.length, b.loc.length)*7.2 + 20;
+    grp.innerHTML = `
+      <circle class="glow" cx="${b.x}" cy="${b.y}" r="${r}" fill="${col}"
+        style="transform-origin:${b.x}px ${b.y}px"></circle>
+      <circle class="head" cx="${b.x}" cy="${b.y}" r="${r}" fill="${col}"></circle>
+      <text x="${b.x}" y="${b.y+4}" text-anchor="middle"
+        font-size="${r-2}" font-family="Bricolage Grotesque" font-weight="800"
+        fill="${b.h<55?'#7a3d12':'#0f2415'}">${b.h}</text>
+      <rect class="labelbg" x="${b.x-labelW/2}" y="${b.y-r-44}" width="${labelW}" height="34" rx="9"></rect>
+      <text class="label" x="${b.x}" y="${b.y-r-28}" text-anchor="middle">${b.name}</text>
+      <text class="label" x="${b.x}" y="${b.y-r-15}" text-anchor="middle"
+        font-size="11" fill="#7a6a4f">${b.loc} · 🔥${b.h}</text>
+    `;
+    g.appendChild(grp);
+  });
+
+  /* ---- toggle: shows toast and snaps back, R page intentionally not built ---- */
+  let toastTimer;
+  function flip(){
+    const t = document.getElementById('toggle');
+    t.classList.add('r');
+    document.getElementById('optG').classList.remove('active');
+    document.getElementById('optR').classList.add('active');
+    showToast();
+    setTimeout(()=>{
+      t.classList.remove('r');
+      document.getElementById('optR').classList.remove('active');
+      document.getElementById('optG').classList.add('active');
+    },900);
+  }
+  function showToast(){
+    const el = document.getElementById('toast');
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>el.classList.remove('show'),3200);
+  }
+  function bump(){
+    const el = document.getElementById('toast');
+    el.textContent = "🌳 This is a mockup — bush submissions open soon!";
+    el.style.background = "var(--leaf)";
+    el.style.borderColor = "#3d6b2f";
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>{
+      el.classList.remove('show');
+      setTimeout(()=>{
+        el.textContent = "🔥 Rated R bushes are still being landscaped — those ones have thorns. Staying on Rated G.";
+        el.style.background=""; el.style.borderColor="";
+      },400);
+    },2800);
+  }
+</script>
+</body>
 </html>
